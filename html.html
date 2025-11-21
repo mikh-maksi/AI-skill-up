@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Калькулятор фінансових показників компанії</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1100px;
+      width: 100%;
+      padding: 24px 16px 40px;
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 24px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 16px 16px 20px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.7);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .card-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #bfdbfe;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px 14px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+    }
+
+    label {
+      color: #cbd5f5;
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: #6b7280;
+    }
+
+    input[type="number"] {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e5e7eb;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.6);
+      background: #020617;
+    }
+
+    input[type="number"]::placeholder {
+      color: #4b5563;
+    }
+
+    .buttons-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    button {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1d4ed8;
+      color: #e5e7eb;
+      transition: background 0.15s, transform 0.08s, box-shadow 0.15s, border-color 0.15s;
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+    }
+
+    button.secondary {
+      background: transparent;
+      border-color: rgba(148, 163, 184, 0.6);
+      box-shadow: none;
+    }
+
+    button:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    button.secondary:hover {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(209, 213, 219, 0.7);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .result-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(75, 85, 99, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.8rem;
+      min-height: 60px;
+      justify-content: space-between;
+    }
+
+    .result-name {
+      color: #9ca3af;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .result-value {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .result-chip {
+      align-self: flex-start;
+      font-size: 0.65rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.1);
+      color: #bbf7d0;
+      border: 1px solid rgba(22, 163, 74, 0.4);
+    }
+
+    .result-chip.warn {
+      background: rgba(248, 113, 113, 0.1);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.6);
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #6b7280;
+      margin: 2px 0 8px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.7rem;
+    }
+
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: #9ca3af;
+    }
+
+    .footer-note {
+      text-align: right;
+      font-size: 0.7rem;
+      color: #4b5563;
+      margin-top: 12px;
+    }
+
+    .highlight {
+      color: #bfdbfe;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Калькулятор фінансових показників</h1>
+  <div class="subtitle">
+    Заповніть основні показники звітності — результати рахуються автоматично.
+  </div>
+
+  <div class="layout">
+    <!-- Вхідні дані -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Вхідні дані</div>
+        <div class="card-tag">Звітність компанії</div>
+      </div>
+
+      <div class="section-label">Звіт про фінансові результати</div>
+      <div class="inputs-grid">
+        <div class="input-group">
+          <label for="revenue">Дохід (виручка)</label>
+          <input type="number" id="revenue" placeholder="Напр. 1 000 000" step="0.01" />
+          <div class="hint">за період</div>
+        </div>
+        <div class="input-group">
+          <label for="prevRevenue">Дохід попереднього періоду</label>
+          <input type="number" id="prevRevenue" placeholder="для розрахунку темпу зростання" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="cogs">Собівартість (COGS)</label>
+          <input type="number" id="cogs" placeholder="собівартість реалізованої продукції" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="opex">Операційні витрати</label>
+          <input type="number" id="opex" placeholder="адмін., збут, інші" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="interest">Відсоткові витрати</label>
+          <input type="number" id="interest" placeholder="витрати за відсотками" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="taxes">Податок на прибуток</label>
+          <input type="number" id="taxes" placeholder="податок на прибуток" step="0.01" />
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:14px;">Баланс</div>
+      <div class="inputs-grid">
+        <div class="input-group">
+          <label for="totalAssets">Усього активів</label>
+          <input type="number" id="totalAssets" placeholder="на кінець періоду" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="equity">Власний капітал</label>
+          <input type="number" id="equity" placeholder="статутний+нерозпод. прибуток" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="totalDebt">Усього зобов'язань (боргу)</label>
+          <input type="number" id="totalDebt" placeholder="коротко+довгострокові" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="currentAssets">Оборотні активи</label>
+          <input type="number" id="currentAssets" placeholder="гроші, дебіторка, запаси" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="currentLiabilities">Поточні зобов'язання</label>
+          <input type="number" id="currentLiabilities" placeholder="до 1 року" step="0.01" />
+        </div>
+        <div class="input-group">
+          <label for="inventory">Запаси</label>
+          <input type="number" id="inventory" placeholder="для швидкого коефіцієнта" step="0.01" />
+        </div>
+      </div>
+
+      <div class="buttons-row">
+        <button class="secondary" id="resetBtn">Очистити</button>
+      </div>
+    </section>
+
+    <!-- Результати -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">Розраховані показники</div>
+        <div class="card-tag">Автоматично</div>
+      </div>
+
+      <div class="pill-row">
+        <span class="pill">Маржинальність</span>
+        <span class="pill">Рентабельність</span>
+        <span class="pill">Ліквідність</span>
+        <span class="pill">Фінансова стійкість</span>
+      </div>
+
+      <div class="section-label">Маржинальність</div>
+      <div class="results-grid">
+        <div class="result-item">
+          <div class="result-name">Валовий прибуток</div>
+          <div class="result-value" id="grossProfit">—</div>
+          <div class="result-chip">₴</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Валова маржа</div>
+          <div class="result-value" id="grossMargin">—</div>
+          <div class="result-chip">%</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Операційний прибуток</div>
+          <div class="result-value" id="operatingProfit">—</div>
+          <div class="result-chip">₴</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Операційна маржа</div>
+          <div class="result-value" id="operatingMargin">—</div>
+          <div class="result-chip">%</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Чистий прибуток</div>
+          <div class="result-value" id="netIncome">—</div>
+          <div class="result-chip">₴</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Чиста маржа</div>
+          <div class="result-value" id="netMargin">—</div>
+          <div class="result-chip">%</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">EBITDA (≈)</div>
+          <div class="result-value" id="ebitda">—</div>
+          <div class="result-chip">операційний прибуток</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">EBITDA маржа</div>
+          <div class="result-value" id="ebitdaMargin">—</div>
+          <div class="result-chip">%</div>
+        </div>
+      </div>
+
+      <div class="section-label">Рентабельність активів і капіталу</div>
+      <div class="results-grid">
+        <div class="result-item">
+          <div class="result-name">ROA (рентабельність активів)</div>
+          <div class="result-value" id="roa">—</div>
+          <div class="result-chip">Net income / Assets</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">ROE (рентабельність капіталу)</div>
+          <div class="result-value" id="roe">—</div>
+          <div class="result-chip">Net income / Equity</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Темп зростання доходу</div>
+          <div class="result-value" id="revenueGrowth">—</div>
+          <div class="result-chip">YoY %</div>
+        </div>
+      </div>
+
+      <div class="section-label">Ліквідність та боргове навантаження</div>
+      <div class="results-grid">
+        <div class="result-item">
+          <div class="result-name">Поточний коефіцієнт</div>
+          <div class="result-value" id="currentRatio">—</div>
+          <div class="result-chip">CA / CL</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Швидкий коефіцієнт</div>
+          <div class="result-value" id="quickRatio">—</div>
+          <div class="result-chip">без запасів</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Debt-to-Equity</div>
+          <div class="result-value" id="debtToEquity">—</div>
+          <div class="result-chip warn" id="dteChip">боргове навантаження</div>
+        </div>
+        <div class="result-item">
+          <div class="result-name">Debt / Assets</div>
+          <div class="result-value" id="debtRatio">—</div>
+          <div class="result-chip">структура капіталу</div>
+        </div>
+      </div>
+
+      <div class="footer-note">
+        <span class="highlight">Увага:</span> моделі спрощені й не замінюють
+        повноцінний фінансовий аналіз.
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Допоміжні функції форматування
+  function formatNumber(value) {
+    if (value === null || isNaN(value)) return "—";
+    return value.toLocaleString("uk-UA", {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    });
+  }
+
+  function formatPercent(value) {
+    if (value === null || isNaN(value)) return "—";
+    return value.toLocaleString("uk-UA", {
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    }) + " %";
+  }
+
+  function safeDiv(numerator, denominator) {
+    const n = Number(numerator);
+    const d = Number(denominator);
+    if (!isFinite(n) || !isFinite(d) || d === 0) return null;
+    return n / d;
+  }
+
+  function getNumber(id) {
+    const el = document.getElementById(id);
+    const v = parseFloat(el.value.replace(",", "."));
+    return isNaN(v) ? 0 : v;
+  }
+
+  function clearResults() {
+    const resultIds = [
+      "grossProfit", "grossMargin", "operatingProfit", "operatingMargin",
+      "netIncome", "netMargin", "ebitda", "ebitdaMargin",
+      "roa", "roe", "revenueGrowth",
+      "currentRatio", "quickRatio", "debtToEquity", "debtRatio"
+    ];
+    resultIds.forEach(id => {
+      document.getElementById(id).textContent = "—";
+    });
+  }
+
+  function recalc() {
+    const revenue = getNumber("revenue");
+    const prevRevenue = getNumber("prevRevenue");
+    const cogs = getNumber("cogs");
+    const opex = getNumber("opex");
+    const interest = getNumber("interest");
+    const taxes = getNumber("taxes");
+
+    const totalAssets = getNumber("totalAssets");
+    const equity = getNumber("equity");
+    const totalDebt = getNumber("totalDebt");
+    const currentAssets = getNumber("currentAssets");
+    const currentLiabilities = getNumber("currentLiabilities");
+    const inventory = getNumber("inventory");
+
+    if (
+      !revenue && !prevRevenue && !cogs && !opex && !interest && !taxes &&
+      !totalAssets && !equity && !totalDebt && !currentAssets &&
+      !currentLiabilities && !inventory
+    ) {
+      clearResults();
+      return;
+    }
+
+    // Прибутковість
+    const grossProfit = revenue - cogs;
+    const grossMargin = safeDiv(grossProfit, revenue) * 100;
+
+    const operatingProfit = revenue - cogs - opex;
+    const operatingMargin = safeDiv(operatingProfit, revenue) * 100;
+
+    const netIncome = revenue - cogs - opex - interest - taxes;
+    const netMargin = safeDiv(netIncome, revenue) * 100;
+
+    const ebitda = operatingProfit; // спрощено
+    const ebitdaMargin = safeDiv(ebitda, revenue) * 100;
+
+    // Рентабельність
+    const roa = safeDiv(netIncome, totalAssets) * 100;
+    const roe = safeDiv(netIncome, equity) * 100;
+
+    // Темп зростання
+    let revenueGrowth = null;
+    if (prevRevenue && revenue) {
+      revenueGrowth = safeDiv(revenue - prevRevenue, prevRevenue) * 100;
+    }
+
+    // Ліквідність
+    const currentRatio = safeDiv(currentAssets, currentLiabilities);
+    const quickRatio = safeDiv(currentAssets - inventory, currentLiabilities);
+
+    // Боргові коефіцієнти
+    const debtToEquity = safeDiv(totalDebt, equity);
+    const debtRatio = safeDiv(totalDebt, totalAssets);
+
+    // Вивід
+    document.getElementById("grossProfit").textContent = formatNumber(grossProfit);
+    document.getElementById("grossMargin").textContent = formatPercent(grossMargin);
+    document.getElementById("operatingProfit").textContent = formatNumber(operatingProfit);
+    document.getElementById("operatingMargin").textContent = formatPercent(operatingMargin);
+    document.getElementById("netIncome").textContent = formatNumber(netIncome);
+    document.getElementById("netMargin").textContent = formatPercent(netMargin);
+    document.getElementById("ebitda").textContent = formatNumber(ebitda);
+    document.getElementById("ebitdaMargin").textContent = formatPercent(ebitdaMargin);
+
+    document.getElementById("roa").textContent = formatPercent(roa);
+    document.getElementById("roe").textContent = formatPercent(roe);
+    document.getElementById("revenueGrowth").textContent = formatPercent(revenueGrowth);
+
+    document.getElementById("currentRatio").textContent =
+      currentRatio === null || isNaN(currentRatio) ? "—" : formatNumber(currentRatio);
+    document.getElementById("quickRatio").textContent =
+      quickRatio === null || isNaN(quickRatio) ? "—" : formatNumber(quickRatio);
+    document.getElementById("debtToEquity").textContent =
+      debtToEquity === null || isNaN(debtToEquity) ? "—" : formatNumber(debtToEquity);
+    document.getElementById("debtRatio").textContent =
+      debtRatio === null || isNaN(debtRatio) ? "—" : formatPercent(debtRatio * 100);
+
+    // Підсвітка боргового навантаження
+    const dteChip = document.getElementById("dteChip");
+    if (debtToEquity !== null && isFinite(debtToEquity)) {
+      if (debtToEquity > 2) {
+        dteChip.classList.add("warn");
+        dteChip.textContent = "високе навантаження";
+      } else {
+        dteChip.classList.remove("warn");
+        dteChip.textContent = "помірне навантаження";
+      }
+    } else {
+      dteChip.classList.remove("warn");
+      dteChip.textContent = "боргове навантаження";
+    }
+  }
+
+  function resetAll() {
+    const inputs = document.querySelectorAll("input[type='number']");
+    inputs.forEach(i => i.value = "");
+    clearResults();
+  }
+
+  // Ініціалізація
+  window.addEventListener("DOMContentLoaded", () => {
+    const inputs = document.querySelectorAll("input[type='number']");
+    inputs.forEach(input => {
+      input.addEventListener("input", recalc);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      resetAll();
+    });
+
+    clearResults();
+  });
+</script>
+</body>
+</html>
